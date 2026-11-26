@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PAGE_EDGE_ZONE_PX, READ_LINE_OFFSET_PX } from "../config";
+import { READ_LINE_OFFSET_PX } from "../config";
 
 export function useReadLine(paragraphs: { id: string }[]) {
   // States
@@ -11,11 +11,13 @@ export function useReadLine(paragraphs: { id: string }[]) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const paragraphRefs = useRef<Map<string, HTMLElement>>(new Map());
 
+  // Funcs
   const registerParagraph = (id: string) => (el: HTMLElement | null) => {
     if (el) paragraphRefs.current.set(id, el);
     else paragraphRefs.current.delete(id);
   };
 
+  // Effects
   // Active paragraph = last one whose top edge has passed the read line
   useEffect(() => {
     const root = scrollContainerRef.current;

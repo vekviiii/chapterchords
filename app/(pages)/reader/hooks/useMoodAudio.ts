@@ -5,16 +5,20 @@ import { Mood } from "../type";
 import { FADE_MS, TARGET_VOLUME } from "../config";
 
 export function useMoodAudio(activeMood: Mood) {
+  // States
+  const [soundEnabled, setSoundEnabled] = useState(false);
+
+  // Refs
+  const fadeIntervals = useRef<Record<string, ReturnType<typeof setInterval>>>(
+    {},
+  );
   const audioRefs = useRef<Record<Mood, HTMLAudioElement | null>>({
     joyful: null,
     tense: null,
     somber: null,
   });
-  const fadeIntervals = useRef<Record<string, ReturnType<typeof setInterval>>>(
-    {},
-  );
-  const [soundEnabled, setSoundEnabled] = useState(false);
 
+  // Funcs
   const setAudioRef = (mood: Mood) => (el: HTMLAudioElement | null) => {
     audioRefs.current[mood] = el;
   };
@@ -47,6 +51,7 @@ export function useMoodAudio(activeMood: Mood) {
     }, stepMs);
   };
 
+  // Effects
   useEffect(() => {
     if (!soundEnabled) return;
     (Object.keys(audioRefs.current) as Mood[]).forEach((mood) => {
