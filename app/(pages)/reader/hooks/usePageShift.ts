@@ -4,7 +4,7 @@ import { RefObject, useLayoutEffect } from "react";
 import {
   PAGE_BASE_HEIGHT_RATIO,
   PAGE_EDGE_ZONE_PX,
-  READ_LINE_OFFSET_PX,
+  READ_LINE_RATIO,
 } from "../config";
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -38,7 +38,7 @@ export function usePageShift(
         lastEl.getBoundingClientRect().top -
         root.getBoundingClientRect().top +
         t -
-        (READ_LINE_OFFSET_PX - 8);
+        (root.clientHeight * READ_LINE_RATIO - 8);
 
       const fromBottom = 1 - clamp01(t / PAGE_EDGE_ZONE_PX); // 1 at start → 0
       const toTop = clamp01(

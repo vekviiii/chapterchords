@@ -1,29 +1,52 @@
 "use client";
 
-import { MOOD_BG, MOOD_SOUND } from "../config";
 import { PARAGRAPHS } from "../fakeData/data";
+import { MOOD_BG, MOOD_SOUND } from "../config";
+import { Mood } from "../type";
 import { useMoodAudio } from "../hooks/useMoodAudio";
 import { useReadLine } from "../hooks/useReadLine";
-import { Mood } from "../type";
 import BookPage from "./BookPage";
 import ReaderControls from "./ReaderControls";
+import { cn } from "@/lib/utils";
+
+// Helpers
+// Last index of the run of same-mood paragraphs that `activeIndex` belongs to
+const getRevealedIndex = (
+  paragraphs: { mood: Mood }[],
+  activeIndex: number,
+) => {
+  const mood = paragraphs[activeIndex].mood;
+  let end = activeIndex;
+  while (end + 1 < paragraphs.length && paragraphs[end + 1].mood === mood) {
+    end += 1;
+  }
+  return end;
+};
 
 export default function Reader() {
+  // Hooks
   const {
     activeIndex,
     scrollContainerRef,
-    scrollToParagraph,
     registerParagraph,
+    scrollToParagraph,
     goNext,
     goPrev,
   } = useReadLine(PARAGRAPHS);
 
+  // Derived
   const activeMood = PARAGRAPHS[activeIndex].mood;
+  const revealedIndex = getRevealedIndex(PARAGRAPHS, activeIndex);
+
+  // Audio
   const { soundEnabled, enableSound, setAudioRef } = useMoodAudio(activeMood);
 
   return (
     <div
-      className={`relative flex h-screen w-full items-center justify-center transition-colors duration-700 ${MOOD_BG[activeMood]}`}
+      className={cn(
+        "relative flex h-screen w-full items-center justify-center transition-colors duration-700",
+        MOOD_BG[activeMood],
+      )}
     >
       {!soundEnabled && (
         <button
@@ -45,11 +68,11 @@ export default function Reader() {
       ))}
 
       <BookPage
-        activeIndex={activeIndex}
-        onParagraphClick={scrollToParagraph}
         paragraphs={PARAGRAPHS}
-        registerParagraph={registerParagraph}
+        revealedIndex={revealedIndex}
         scrollRef={scrollContainerRef}
+        registerParagraph={registerParagraph}
+        onParagraphClick={scrollToParagraph}
       />
 
       <ReaderControls
