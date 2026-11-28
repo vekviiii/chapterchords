@@ -88,14 +88,24 @@ export function useReadLine(paragraphs: { id: string }[]) {
 
   // Left/Right arrow keys
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === "ArrowRight") goNext();
-      else if (e.key === "ArrowLeft") goPrev();
+    const keyActions: Record<string, () => void> = {
+      ArrowRight: goNext,
+      ArrowDown: goNext,
+      PageDown: goNext,
+
+      ArrowLeft: goPrev,
+      ArrowUp: goPrev,
+      PageUp: goPrev,
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+      keyActions[e.key]?.();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeIndex]);
 
   return {
