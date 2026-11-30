@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { RefObject, useRef } from "react";
+import { Fragment, RefObject, useMemo, useRef } from "react";
 import {
   PARA_BASE_OPACITY,
   PARA_BLUR_PX,
@@ -8,14 +8,15 @@ import {
 } from "../config";
 import { bookFont } from "../fonts";
 import { usePageShift } from "../hooks/usePageShift";
+import { Paragraph } from "../type";
+import { groupByPage } from "../utils/groupByPage";
 
 type Props = {
-  paragraphs: { id: string; text: string }[];
+  paragraphs: Paragraph[];
   revealedIndex: number;
   scrollRef: RefObject<HTMLDivElement | null>;
   registerParagraph: (id: string) => (el: HTMLElement | null) => void;
   onParagraphClick: (index: number) => void;
-  chapterLabel?: string;
 };
 
 export default function BookPage({
@@ -24,13 +25,17 @@ export default function BookPage({
   scrollRef,
   registerParagraph,
   onParagraphClick,
-  chapterLabel = "Chapter One",
 }: Props) {
   // Refs
   const sheetRef = useRef<HTMLDivElement>(null);
 
   // Hooks
   usePageShift(sheetRef, scrollRef);
+
+  // Derived
+  const pages = useMemo(() => groupByPage(paragraphs), [paragraphs]);
+
+  console.log("pages:", pages);
 
   return (
     <div
@@ -64,49 +69,64 @@ export default function BookPage({
         )}
         style={{ scrollbarWidth: "none" }}
       >
-        <header className="mb-10 text-center">
-          <h1 className="text-sm tracking-[0.35em] text-stone-600 uppercase">
-            {chapterLabel}
-          </h1>
-          <div className="mx-auto mt-4 h-px w-16 bg-stone-400/70" />
-        </header>
-
         {/* bottom padding lets the last paragraph still reach the read line */}
-        <section className="pb-[70vh] text-justify text-[1.05rem] leading-[1.9] hyphens-auto">
-          {paragraphs.map((p, i) => {
-            const isFirst = i === 0;
-            const isRevealed = i <= revealedIndex;
+        <div className="pb-[70vh] text-justify text-[1.05rem] leading-[1.9] hyphens-auto">
+          {pages.map(({ pageNumber, items }) => (
+            <section key={pageNumber} aria-label={`Page ${pageNumber}`}>
+              {items.map(({ paragraph: p, index: i }) => {
+                const isChapterStart = p.paragraphNumber === 1;
+                const isRevealed = i <= revealedIndex;
 
-            return (
-              <p
-                key={p.id}
-                ref={registerParagraph(p.id)}
-                onClick={() => {
-                  // don't hijack the click when the reader is selecting text
-                  if (window.getSelection()?.toString()) return;
-                  onParagraphClick(i);
-                }}
-                style={
-                  isRevealed
-                    ? undefined
-                    : {
-                        filter: `blur(calc(${PARA_BLUR_PX}px - var(--focus, 0) * ${PARA_FOCUS_UNBLUR_PX}px))`,
-                        opacity: `calc(${PARA_BASE_OPACITY} + var(--focus, 0) * ${PARA_FOCUS_OPACITY})`,
+                return (
+                  <Fragment key={p.id}>
+                    {p.sectionTitle && (
+                      <h2 className="mt-4 mb-6 text-center text-lg font-semibold tracking-wide">
+                        {p.sectionTitle}
+                      </h2>
+                    )}
+                    <p
+                      data-paragraph
+                      ref={registerParagraph(p.id)}
+                      onClick={() => {
+                        // don't hijack the click when the reader is selecting text
+                        if (window.getSelection()?.toString()) return;
+                        onParagraphClick(i);
+                      }}
+                      style={
+                        isRevealed
+                          ? undefined
+                          : {
+                              filter: `blur(calc(${PARA_BLUR_PX}px - var(--focus, 0) * ${PARA_FOCUS_UNBLUR_PX}px))`,
+                              opacity: `calc(${PARA_BASE_OPACITY} + var(--focus, 0) * ${PARA_FOCUS_OPACITY})`,
+                            }
                       }
-                }
-                className={cn(
-                  "mb-4 cursor-pointer transition-[filter,opacity] duration-500",
-                  isFirst
-                    ? "first-letter:float-left first-letter:mr-2 first-letter:text-5xl first-letter:leading-[0.85] first-letter:font-semibold"
-                    : "indent-8",
-                  isRevealed ? "opacity-100 blur-none" : "select-none",
-                )}
+                      className={cn(
+                        "mb-4 cursor-pointer transition-[filter,opacity] duration-500",
+                        isChapterStart
+                          ? "first-letter:float-left first-letter:mr-2 first-letter:text-5xl first-letter:leading-[0.85] first-letter:font-semibold"
+                          : "indent-8",
+                        isRevealed ? "opacity-100 blur-none" : "select-none",
+                      )}
+                    >
+                      {p.text}
+                    </p>
+                  </Fragment>
+                );
+              })}
+
+              {/* Page break + page number */}
+              <div
+                role="separator"
+                aria-label={`End of page ${pageNumber}`}
+                className="my-10 flex items-center justify-center gap-4 text-sm tracking-widest text-stone-500 tabular-nums"
               >
-                {p.text}
-              </p>
-            );
-          })}
-        </section>
+                {/* <span className="h-px flex-1 bg-stone-400/30" /> */}
+                {pageNumber}
+                {/* <span className="h-px flex-1 bg-stone-400/30" /> */}
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );

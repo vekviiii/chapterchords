@@ -1,50 +1,56 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Mood } from "../type";
-import { FADE_MS, TARGET_VOLUME } from "../config";
+import { SOUND_SRCS, TARGET_VOLUME } from "../config";
 
-export function useMoodAudio(activeMood: Mood) {
+// `activeSrc` is the sound file of the active mood. If the next mood uses the
+// same file, nothing restarts: the track just keeps playing.
+export function useMoodAudio(activeSrc: string, fadeMs: number) {
   // States
   const [soundEnabled, setSoundEnabled] = useState(false);
 
   // Refs
+  const audioRefs = useRef<Record<string, HTMLAudioElement | null>>({});
   const fadeIntervals = useRef<Record<string, ReturnType<typeof setInterval>>>(
     {},
   );
-  const audioRefs = useRef<Record<Mood, HTMLAudioElement | null>>({
-    joyful: null,
-    tense: null,
-    somber: null,
-  });
 
-  // Funcs
-  const setAudioRef = (mood: Mood) => (el: HTMLAudioElement | null) => {
-    audioRefs.current[mood] = el;
+  // Handlers
+  const setAudioRef = (src: string) => (el: HTMLAudioElement | null) => {
+    audioRefs.current[src] = el;
   };
 
-  const fadeTo = (mood: Mood, target: number) => {
-    const el = audioRefs.current[mood];
+  const enableSound = () => setSoundEnabled(true);
+
+  const fadeTo = (src: string, target: number) => {
+    const el = audioRefs.current[src];
     if (!el) return;
 
-    clearInterval(fadeIntervals.current[mood]);
+    clearInterval(fadeIntervals.current[src]);
 
     if (target > 0 && el.paused) {
       el.volume = 0;
       el.play().catch(() => {});
     }
 
+    // "cut" transition: switch instantly
+    if (fadeMs <= 0) {
+      el.volume = target;
+      if (target === 0) el.pause();
+      return;
+    }
+
     const steps = 20;
-    const stepMs = FADE_MS / steps;
+    const stepMs = fadeMs / steps;
     const startVolume = el.volume;
     const delta = (target - startVolume) / steps;
     let i = 0;
 
-    fadeIntervals.current[mood] = setInterval(() => {
+    fadeIntervals.current[src] = setInterval(() => {
       i += 1;
       el.volume = Math.min(1, Math.max(0, startVolume + delta * i));
       if (i >= steps) {
-        clearInterval(fadeIntervals.current[mood]);
+        clearInterval(fadeIntervals.current[src]);
         el.volume = target;
         if (target === 0) el.pause();
       }
@@ -52,13 +58,14 @@ export function useMoodAudio(activeMood: Mood) {
   };
 
   // Effects
+  // Active file fades in, every other file fades out
   useEffect(() => {
     if (!soundEnabled) return;
-    (Object.keys(audioRefs.current) as Mood[]).forEach((mood) => {
-      fadeTo(mood, mood === activeMood ? TARGET_VOLUME : 0);
+    SOUND_SRCS.forEach((src) => {
+      fadeTo(src, src === activeSrc ? TARGET_VOLUME : 0);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeMood, soundEnabled]);
+  }, [activeSrc, soundEnabled]);
 
   // Stop everything when leaving the page
   useEffect(() => {
@@ -70,9 +77,5 @@ export function useMoodAudio(activeMood: Mood) {
     };
   }, []);
 
-  return {
-    soundEnabled,
-    enableSound: () => setSoundEnabled(true),
-    setAudioRef,
-  };
+  return { soundEnabled, enableSound, setAudioRef };
 }

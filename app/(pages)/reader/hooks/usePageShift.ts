@@ -9,7 +9,7 @@ import {
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
-// Start: 98vh, bottom flush → grows to full viewport → end: shrinks back to 98vh, top flush
+// Start: 92vh, bottom flush → grows to full viewport → end: shrinks back, top flush
 export function usePageShift(
   sheetRef: RefObject<HTMLDivElement | null>,
   scrollRef: RefObject<HTMLDivElement | null>,
@@ -25,7 +25,8 @@ export function usePageShift(
     const update = () => {
       raf = 0;
       const parent = sheet.parentElement;
-      const lastEl = root.querySelector<HTMLElement>("section p:last-of-type");
+      const paragraphEls = root.querySelectorAll<HTMLElement>("[data-paragraph]");
+      const lastEl = paragraphEls[paragraphEls.length - 1];
       if (!parent || !lastEl) return;
 
       // Sizes
