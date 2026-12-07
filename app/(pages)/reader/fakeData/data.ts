@@ -1,10 +1,4 @@
-import type {
-  Environment,
-  Mood,
-  Paragraph,
-  TimeOfDay,
-  Weather,
-} from "../type";
+import type { Environment, Mood, Paragraph, TimeOfDay, Weather } from "../type";
 
 // Stable chapter/scene context. Emotional mood is defined separately in moodArc.
 type ChapterPlan = {
@@ -275,7 +269,8 @@ const ACTIONS = [
   "The next step seemed simple until she considered what it might cost.",
 ];
 
-const REFLECTIONS: Record<Mood, string[]> = {
+// TODO: Partial hatake define kr saare... niche bhi hain toh waha pr bhi dekhle
+const REFLECTIONS: Partial<Record<Mood, string[]>> = {
   peaceful: [
     "For the first time in weeks, she did not feel the need to hurry.",
     "The quiet gave her room to think without being interrupted.",
@@ -349,6 +344,18 @@ function pick<T>(items: T[], seed: number): T {
   return items[Math.abs(seed) % items.length];
 }
 
+const DEFAULT_REFLECTIONS = [
+  "The moment passed, leaving behind a feeling she could not quite name.",
+  "She wondered how much of what she felt had been left unspoken.",
+  "Some experiences stayed with people long after the moment had passed.",
+  "There was something about the situation she still couldn't understand.",
+];
+
+function getReflection(mood: Mood, seed: number): string {
+  const reflections = REFLECTIONS[mood] ?? DEFAULT_REFLECTIONS;
+  return pick(reflections, seed);
+}
+
 function makeParagraph(
   chapter: ChapterPlan,
   chapterIndex: number,
@@ -371,7 +378,7 @@ function makeParagraph(
       .replaceAll("{event}", chapter.event)
       .replaceAll("{clue}", chapter.clue),
 
-    pick(REFLECTIONS[mood], seed + 3),
+    getReflection(mood, seed + 3),
 
     `The thought of ${chapter.clue} brought her attention back to the reason she had come.`,
 
@@ -381,8 +388,35 @@ function makeParagraph(
   return sentences.join(" ");
 }
 
+type MoodSettings = Pick<Environment, "lighting" | "music" | "transition">;
+
+const DEFAULT_MOOD_SETTINGS: MoodSettings = {
+  lighting: "soft",
+  music: "ambient",
+  transition: "slow",
+};
+
+const DEFAULT_MOOD_EFFECTS: string[] = [];
+
+const MOOD_EFFECTS: Partial<Record<Mood, string[]>> = {
+  mysterious: ["subtle-dust"],
+  tense: ["low-rumble"],
+  fearful: ["heartbeat"],
+  somber: ["soft-wind"],
+  joyful: ["birds"],
+  awe: ["soft-glow"],
+  lonely: ["distant-waves"],
+  peaceful: ["gentle-breeze"],
+  romantic: ["soft-glow"],
+  hopeful: ["warm-rays"],
+  nostalgic: ["film-grain"],
+  triumphant: ["golden-particles"],
+  playful: ["floating-particles"],
+  dark: ["drifting-smoke"],
+};
+
 function createEnvironment(chapter: ChapterPlan, mood: Mood): Environment {
-  const moodSettings: Record<Mood, Pick<Environment, "lighting" | "music" | "transition">> = {
+  const MOOD_SETTINGS: Partial<Record<Mood, MoodSettings>> = {
     peaceful: { lighting: "soft", music: "nature", transition: "slow" },
     joyful: { lighting: "bright", music: "lofi", transition: "fade" },
     romantic: { lighting: "warm", music: "romantic", transition: "slow" },
@@ -395,20 +429,16 @@ function createEnvironment(chapter: ChapterPlan, mood: Mood): Environment {
     awe: { lighting: "bright", music: "cinematic", transition: "fade" },
     nostalgic: { lighting: "warm", music: "lofi", transition: "slow" },
     playful: { lighting: "bright", music: "lofi", transition: "cut" },
-    triumphant: { lighting: "bright", music: "orchestral", transition: "pulse" },
+    triumphant: {
+      lighting: "bright",
+      music: "orchestral",
+      transition: "pulse",
+    },
     lonely: { lighting: "moonlit", music: "ambient", transition: "slow" },
   };
 
-  const settings = moodSettings[mood];
-  const moodEffects: Partial<Record<Mood, string[]>> = {
-    mysterious: ["subtle-dust"],
-    tense: ["low-rumble"],
-    fearful: ["heartbeat"],
-    somber: ["soft-wind"],
-    joyful: ["birds"],
-    awe: ["soft-glow"],
-    lonely: ["distant-waves"],
-  };
+  const settings = MOOD_SETTINGS[mood] ?? DEFAULT_MOOD_SETTINGS;
+  const effects = MOOD_EFFECTS[mood] ?? DEFAULT_MOOD_EFFECTS;
 
   return {
     mood,
@@ -416,7 +446,7 @@ function createEnvironment(chapter: ChapterPlan, mood: Mood): Environment {
     weather: chapter.weather,
     lighting: settings.lighting,
     music: settings.music,
-    effects: [...new Set([...chapter.effects, ...(moodEffects[mood] ?? [])])],
+    effects: [...new Set([...chapter.effects, ...effects])],
     transition: settings.transition,
   };
 }
@@ -446,7 +476,13 @@ export const PARAGRAPHS: Paragraph[] = CHAPTERS.flatMap(
             pageIndex === 0 && paragraphIndex === 0 ? chapter.title : null,
           mood,
           environment: createEnvironment(chapter, mood),
-          text: makeParagraph(chapter, chapterIndex, pageIndex, paragraphIndex, mood),
+          text: makeParagraph(
+            chapter,
+            chapterIndex,
+            pageIndex,
+            paragraphIndex,
+            mood,
+          ),
         });
       }
     }
