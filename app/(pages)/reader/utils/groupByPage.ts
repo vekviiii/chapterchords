@@ -23,3 +23,12 @@ export function groupByPage(paragraphs: Paragraph[]): PageGroup[] {
 
   return pages;
 }
+
+// First paragraph index of each page, e.g. page 12 → 34
+export const getPageStarts = (paragraphs: Paragraph[]) => {
+  const starts = new Map<number, number>();
+  paragraphs.forEach((p, i) => {
+    if (!starts.has(p.pageNumber)) starts.set(p.pageNumber, i);
+  });
+  return starts;
+};

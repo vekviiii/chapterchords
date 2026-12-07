@@ -118,7 +118,7 @@ export default function BookPage({
               <div
                 role="separator"
                 aria-label={`End of page ${pageNumber}`}
-                className="my-10 flex items-center justify-center gap-4 text-sm tracking-widest text-stone-500 tabular-nums"
+                className="my-10 flex items-center justify-end gap-4 text-sm tracking-widest text-stone-500 tabular-nums"
               >
                 {/* <span className="h-px flex-1 bg-stone-400/30" /> */}
                 {pageNumber}

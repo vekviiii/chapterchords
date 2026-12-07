@@ -1,8 +1,16 @@
+"use client";
+
+import { FormEvent, KeyboardEvent, useRef, useState } from "react";
+
 type Props = {
   activeIndex: number;
   total: number;
+  currentPage: number;
+  firstPage: number;
+  lastPage: number;
   onPrev: () => void;
   onNext: () => void;
+  onJumpToPage: (page: number) => void;
 };
 
 const arrowBtn =
@@ -27,11 +35,34 @@ const Chevron = ({ d }: { d: string }) => (
 export default function ReaderControls({
   activeIndex,
   total,
+  currentPage,
+  firstPage,
+  lastPage,
   onPrev,
   onNext,
+  onJumpToPage,
 }: Props) {
+  // States
+  // null = not editing (the box just shows the current page)
+  const [draft, setDraft] = useState<string | null>(null);
+
+  // Refs
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Handlers
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const page = Number(draft);
+    if (draft && Number.isFinite(page)) onJumpToPage(page);
+    inputRef.current?.blur();
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") e.currentTarget.blur();
+  };
+
   return (
-    <div className="absolute right-6 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1">
+    <div className="absolute top-1/2 right-6 flex -translate-y-1/2 flex-col items-center gap-1">
       <button
         onClick={onPrev}
         disabled={activeIndex === 0}
@@ -41,9 +72,9 @@ export default function ReaderControls({
         <Chevron d="m6 15 6-6 6 6" />
       </button>
 
-      <span aria-live="polite" className="text-xs tabular-nums text-white/40">
+      {/* <span aria-live="polite" className="text-xs text-white/40 tabular-nums">
         {activeIndex + 1}/{total}
-      </span>
+      </span> */}
 
       <button
         onClick={onNext}
@@ -53,6 +84,39 @@ export default function ReaderControls({
       >
         <Chevron d="m6 9 6 6 6-6" />
       </button>
+
+      {/* Manual page jumper */}
+      <form
+        onSubmit={handleSubmit}
+        className="mt-4 flex flex-col items-center gap-1"
+      >
+        <label
+          htmlFor="page-jump"
+          className="text-[10px] tracking-widest text-white/40 uppercase"
+        >
+          Page
+        </label>
+        <input
+          ref={inputRef}
+          id="page-jump"
+          type="number"
+          inputMode="numeric"
+          min={firstPage}
+          max={lastPage}
+          value={draft ?? currentPage}
+          onFocus={(e) => {
+            setDraft(String(currentPage));
+            e.target.select();
+          }}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={() => setDraft(null)}
+          onKeyDown={handleKeyDown}
+          className="w-14 [appearance:textfield] rounded-sm bg-white/10 px-1 py-0.5 text-center text-sm text-white/80 tabular-nums outline-none focus-visible:bg-white/20 focus-visible:ring-1 focus-visible:ring-white/60 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        />
+        <span className="text-xs text-white/40 tabular-nums">
+          of {lastPage}
+        </span>
+      </form>
     </div>
   );
 }

@@ -1,6 +1,5 @@
 allowBuilds:
+  '@vgpu/adapter-node': false
   sharp: true
   unrs-resolver: true
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
+  webgpu: false
