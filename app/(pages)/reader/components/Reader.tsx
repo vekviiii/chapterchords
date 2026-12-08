@@ -1,8 +1,8 @@
 "use client";
 
-import AeroShards from "@/components/AeroShards";
+import SideRays from "@/components/SideRays";
 import { cn } from "@/lib/utils";
-import { MOOD_BG, MOOD_SOUND, SOUND_SRCS, TRANSITION_MS } from "../config";
+import { MOOD_BG, MOOD_SOUND, MOOD_THEME, SOUND_SRCS, TRANSITION_MS } from "../config";
 import { PARAGRAPHS } from "../fakeData/data";
 import { useMoodAudio } from "../hooks/useMoodAudio";
 import { useReadLine } from "../hooks/useReadLine";
@@ -10,6 +10,8 @@ import { useSaveProgress } from "../hooks/useSaveProgress";
 import { getPageStarts } from "../utils/groupByPage";
 import BookPage from "./BookPage";
 import ReaderControls from "./ReaderControls";
+import AeroShards from "@/components/AeroShards";
+import MoodBackground from "./MoodBackground";
 
 // Helpers
 const PAGE_STARTS = getPageStarts(PARAGRAPHS);
@@ -32,7 +34,8 @@ export default function Reader() {
   // Derived
   const activeParagraph = PARAGRAPHS[activeIndex];
   const activeMood = activeParagraph.mood;
-  console.log("%cactiveMood:", "color: yellow; background: black", activeMood);
+  const activeTheme = MOOD_THEME[activeMood] ?? "neutral";
+  // console.log("%cactiveMood:", "color: yellow; background: black", activeMood);
 
   const transitionMs = TRANSITION_MS[activeParagraph.environment.transition];
 
@@ -77,34 +80,7 @@ export default function Reader() {
       ))}
 
       {/* Dynamic Background (Test) */}
-      <div className="absolute inset-0 z-0">
-        <AeroShards
-          shardColor="#896ABD"
-          accentColor="#A855F7"
-          placement="full"
-          material="glass"
-          markers="plus"
-          count={1300}
-          depthOfField={0.75}
-          vignette={0.3}
-          mouseInteraction={true}
-          pulseOnClick={true}
-          holdToGather={true}
-          lightMode={false}
-          shardSize={1}
-          spread={1}
-          twist={1}
-          billow={1}
-          speed={1}
-          scale={1}
-          glow={0.35}
-          grain={0.06}
-          intro
-          mouseStrength={0.6}
-          parallax={0.5}
-          paused={false}
-        />
-      </div>
+      <MoodBackground theme={activeTheme} transitionMs={transitionMs} />
 
       <BookPage
         paragraphs={PARAGRAPHS}

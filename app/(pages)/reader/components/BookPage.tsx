@@ -31,30 +31,32 @@ export default function BookPage({
 
   // Hooks
   usePageShift(sheetRef, scrollRef);
+  const isFull = usePageShift(sheetRef, scrollRef);
 
   // Derived
   const pages = useMemo(() => groupByPage(paragraphs), [paragraphs]);
 
-  console.log("pages:", pages);
-
   return (
     <div
       ref={sheetRef}
-      className="relative h-[92vh] w-full max-w-2xl rounded-sm bg-(--paper) shadow-[0_25px_70px_rgba(0,0,0,0.55)] will-change-transform [--paper:#f4ecd8]"
+      className={cn(
+        "relative h-[92vh] w-[70%] xl:w-full max-w-2xl bg-(--paper) shadow-[0_25px_70px_rgba(0,0,0,0.55)] transition-[border-radius] duration-300 will-change-transform [--paper:#f4ecd8]",
+        isFull ? "rounded-none" : "rounded-sm",
+      )}
     >
-      {/* Paper shading: darker toward the edges, like a curved page. Doesn't scroll. */}
+      {/* Paper shading */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-10 rounded-sm bg-[linear-gradient(to_right,rgba(60,40,10,0.18),transparent_7%,transparent_93%,rgba(60,40,10,0.12))]"
+        className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-[linear-gradient(to_right,rgba(60,40,10,0.18),transparent_7%,transparent_93%,rgba(60,40,10,0.12))]"
       />
       {/* Text dissolves at the top and bottom edge of the page */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-12 rounded-t-sm bg-[linear-gradient(to_bottom,var(--paper),transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-12 rounded-t-[inherit] bg-[linear-gradient(to_bottom,var(--paper),transparent)]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 rounded-b-sm bg-[linear-gradient(to_top,var(--paper),transparent)]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 rounded-b-[inherit] bg-[linear-gradient(to_top,var(--paper),transparent)]"
       />
 
       <div

@@ -1,4 +1,6 @@
+import { ComponentProps } from "react";
 import { Mood, Transition } from "./type";
+import SideRays from "@/components/SideRays";
 
 // Read line
 // Where a paragraph counts as "reached": fraction of the page height from the top.
@@ -353,3 +355,442 @@ export const MOOD_BG: Record<Mood, string> = {
   disillusioned: "bg-gradient-to-br from-violet-950 to-slate-600",
   serendipitous: "bg-gradient-to-br from-violet-950 to-slate-600",
 };
+
+export type BackgroundKind = "rays" | "shards";
+
+// Arbitrary for testing: swap freely
+export const THEME_KIND: Record<ThemeKey, BackgroundKind> = {
+  neutral: "rays",
+  warm: "rays",
+  romantic: "shards",
+  somber: "shards",
+  twilight: "shards",
+  tense: "rays",
+  dark: "shards",
+  angry: "rays",
+  magical: "shards",
+  reflective: "rays",
+  intense: "rays",
+  muted: "shards",
+  shock: "rays",
+  nature: "rays",
+  spiritual: "shards",
+};
+
+type RaysOrigin = ComponentProps<typeof SideRays>["origin"];
+
+export type BackgroundTheme = {
+  rays: {
+    rayColor1: string;
+    rayColor2: string;
+    origin: RaysOrigin;
+    speed: number;
+    intensity: number;
+  };
+  shards: {
+    shardColor: string;
+    accentColor: string;
+    speed: number;
+    twist: number;
+    glow: number;
+  };
+};
+
+export const BACKGROUND_THEMES = {
+  neutral: {
+    rays: {
+      rayColor1: "#94a3b8",
+      rayColor2: "#cbd5e1",
+      origin: "top-right",
+      speed: 1,
+      intensity: 1,
+    },
+    shards: {
+      shardColor: "#64748b",
+      accentColor: "#94a3b8",
+      speed: 0.5,
+      twist: 0.5,
+      glow: 0.2,
+    },
+  },
+  warm: {
+    rays: {
+      rayColor1: "#FFC46B",
+      rayColor2: "#FF9F43",
+      origin: "top-right",
+      speed: 2,
+      intensity: 2,
+    },
+    shards: {
+      shardColor: "#D99A3D",
+      accentColor: "#FBBF24",
+      speed: 1,
+      twist: 1,
+      glow: 0.4,
+    },
+  },
+  romantic: {
+    rays: {
+      rayColor1: "#FF8FB1",
+      rayColor2: "#C026D3",
+      origin: "top-left",
+      speed: 1.5,
+      intensity: 1.8,
+    },
+    shards: {
+      shardColor: "#D9608F",
+      accentColor: "#F472B6",
+      speed: 0.8,
+      twist: 1,
+      glow: 0.4,
+    },
+  },
+  somber: {
+    rays: {
+      rayColor1: "#7DB2E8",
+      rayColor2: "#334155",
+      origin: "top-left",
+      speed: 0.6,
+      intensity: 1,
+    },
+    shards: {
+      shardColor: "#4B6A8A",
+      accentColor: "#38BDF8",
+      speed: 0.3,
+      twist: 0.4,
+      glow: 0.2,
+    },
+  },
+  twilight: {
+    rays: {
+      rayColor1: "#8B5CF6",
+      rayColor2: "#64748B",
+      origin: "top-left",
+      speed: 0.8,
+      intensity: 1.2,
+    },
+    shards: {
+      shardColor: "#6B5B95",
+      accentColor: "#A78BFA",
+      speed: 0.5,
+      twist: 0.8,
+      glow: 0.3,
+    },
+  },
+  tense: {
+    rays: {
+      rayColor1: "#64748B",
+      rayColor2: "#94A3B8",
+      origin: "top-left",
+      speed: 3,
+      intensity: 1.5,
+    },
+    shards: {
+      shardColor: "#475569",
+      accentColor: "#CBD5E1",
+      speed: 1.8,
+      twist: 1.5,
+      glow: 0.2,
+    },
+  },
+  dark: {
+    rays: {
+      rayColor1: "#3F3F46",
+      rayColor2: "#71717A",
+      origin: "top-left",
+      speed: 0.5,
+      intensity: 0.8,
+    },
+    shards: {
+      shardColor: "#27272A",
+      accentColor: "#52525B",
+      speed: 0.3,
+      twist: 0.5,
+      glow: 0.1,
+    },
+  },
+  angry: {
+    rays: {
+      rayColor1: "#EF4444",
+      rayColor2: "#F97316",
+      origin: "top-left",
+      speed: 4,
+      intensity: 2.5,
+    },
+    shards: {
+      shardColor: "#B84444",
+      accentColor: "#EF4444",
+      speed: 2.5,
+      twist: 2,
+      glow: 0.5,
+    },
+  },
+  magical: {
+    rays: {
+      rayColor1: "#A855F7",
+      rayColor2: "#67E8F9",
+      origin: "top-right",
+      speed: 2,
+      intensity: 2,
+    },
+    shards: {
+      shardColor: "#896ABD",
+      accentColor: "#A855F7",
+      speed: 1,
+      twist: 1.5,
+      glow: 0.5,
+    },
+  },
+  reflective: {
+    rays: {
+      rayColor1: "#5EEAD4",
+      rayColor2: "#94A3B8",
+      origin: "top-left",
+      speed: 0.7,
+      intensity: 1.2,
+    },
+    shards: {
+      shardColor: "#4B8A8A",
+      accentColor: "#2DD4BF",
+      speed: 0.4,
+      twist: 0.6,
+      glow: 0.25,
+    },
+  },
+  intense: {
+    rays: {
+      rayColor1: "#FB7185",
+      rayColor2: "#FB923C",
+      origin: "top-left",
+      speed: 3.5,
+      intensity: 2.2,
+    },
+    shards: {
+      shardColor: "#C2585F",
+      accentColor: "#FB923C",
+      speed: 2,
+      twist: 1.8,
+      glow: 0.45,
+    },
+  },
+  muted: {
+    rays: {
+      rayColor1: "#94A3B8",
+      rayColor2: "#64748B",
+      origin: "top-right",
+      speed: 0.5,
+      intensity: 0.8,
+    },
+    shards: {
+      shardColor: "#64748B",
+      accentColor: "#94A3B8",
+      speed: 0.3,
+      twist: 0.3,
+      glow: 0.1,
+    },
+  },
+  shock: {
+    rays: {
+      rayColor1: "#60A5FA",
+      rayColor2: "#E2E8F0",
+      origin: "top-left",
+      speed: 3,
+      intensity: 2,
+    },
+    shards: {
+      shardColor: "#4B73B8",
+      accentColor: "#93C5FD",
+      speed: 1.5,
+      twist: 1.2,
+      glow: 0.4,
+    },
+  },
+  nature: {
+    rays: {
+      rayColor1: "#34D399",
+      rayColor2: "#A7F3D0",
+      origin: "top-right",
+      speed: 1.2,
+      intensity: 1.5,
+    },
+    shards: {
+      shardColor: "#3F9A78",
+      accentColor: "#10B981",
+      speed: 0.7,
+      twist: 0.8,
+      glow: 0.35,
+    },
+  },
+  spiritual: {
+    rays: {
+      rayColor1: "#C4B5FD",
+      rayColor2: "#818CF8",
+      origin: "top-left",
+      speed: 1,
+      intensity: 1.8,
+    },
+    shards: {
+      shardColor: "#7B7BD9",
+      accentColor: "#A5B4FC",
+      speed: 0.5,
+      twist: 0.7,
+      glow: 0.45,
+    },
+  },
+} satisfies Record<string, BackgroundTheme>;
+
+export type ThemeKey = keyof typeof BACKGROUND_THEMES;
+
+// Mirrors the groupings in MOOD_BG. Typing as Mood[] makes TS flag any typo.
+const THEME_MOODS: Record<ThemeKey, Mood[]> = {
+  neutral: ["neutral"],
+  warm: [
+    "joyful",
+    "peaceful",
+    "hopeful",
+    "playful",
+    "excited",
+    "triumphant",
+    "content",
+    "grateful",
+    "inspirational",
+    "curious",
+    "wondrous",
+    "amused",
+    "loving",
+    "trusting",
+    "comedic",
+    "sarcastic",
+    "satirical",
+    "absurdist",
+    "cynical",
+    "quirky",
+  ],
+  romantic: ["romantic", "sensual", "flirtatious", "yearning", "tender"],
+  somber: [
+    "somber",
+    "melancholic",
+    "heartbroken",
+    "grieving",
+    "lonely",
+    "nostalgic",
+    "hopeless",
+    "disappointed",
+    "regretful",
+    "vulnerable",
+    "resigned",
+    "ashamed",
+    "guilty",
+    "self_critical",
+    "appalled",
+  ],
+  twilight: [
+    "bittersweet",
+    "existential",
+    "transcendent",
+    "fatalistic",
+    "cathartic",
+    "disillusioned",
+    "serendipitous",
+  ],
+  tense: [
+    "fearful",
+    "anxious",
+    "tense",
+    "suspenseful",
+    "mysterious",
+    "eerie",
+    "ominous",
+    "paranoid",
+    "unsettling",
+    "claustrophobic",
+  ],
+  dark: [
+    "dark",
+    "sinister",
+    "haunting",
+    "macabre",
+    "desolate",
+    "oppressive",
+    "tragic",
+    "cruel",
+    "nihilistic",
+    "chaotic",
+  ],
+  angry: [
+    "angry",
+    "frustrated",
+    "resentful",
+    "hostile",
+    "vengeful",
+    "jealous",
+    "contemptuous",
+    "defiant",
+    "outraged",
+    "disgusted",
+  ],
+  magical: [
+    "magical",
+    "ethereal",
+    "surreal",
+    "enchanting",
+    "mythical",
+    "adventurous",
+    "epic",
+  ],
+  reflective: [
+    "reflective",
+    "philosophical",
+    "meditative",
+    "uncertain",
+    "enlightened",
+    "detached",
+  ],
+  intense: [
+    "intense",
+    "urgent",
+    "frantic",
+    "thrilling",
+    "dangerous",
+    "dramatic",
+    "determined",
+    "combative",
+  ],
+  muted: [
+    "awkward",
+    "embarrassed",
+    "compassionate",
+    "distrustful",
+    "admiring",
+    "judgmental",
+    "supportive",
+    "alienated",
+    "celebratory",
+    "bored",
+    "apathetic",
+    "empty",
+    "exhausted",
+    "monotonous",
+    "restless",
+  ],
+  shock: ["surprised", "shocked", "confused", "disbelieving", "revealing"],
+  nature: [
+    "courageous",
+    "resilient",
+    "liberating",
+    "reconciliatory",
+    "atmospheric",
+    "cozy",
+    "chilling",
+    "vibrant",
+    "rustic",
+    "lush",
+  ],
+  spiritual: ["spiritual", "reverent", "awe", "healing"],
+};
+
+export const MOOD_THEME = Object.fromEntries(
+  Object.entries(THEME_MOODS).flatMap(([theme, moods]) =>
+    moods.map((m) => [m, theme]),
+  ),
+) as Record<Mood, ThemeKey>;

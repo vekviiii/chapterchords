@@ -1,6 +1,6 @@
 "use client";
 
-import { RefObject, useLayoutEffect } from "react";
+import { RefObject, useLayoutEffect, useState } from "react";
 import {
   PAGE_BASE_HEIGHT_RATIO,
   PAGE_EDGE_ZONE_PX,
@@ -9,11 +9,15 @@ import {
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
-// Start: 92vh, bottom flush → grows to full viewport → end: shrinks back, top flush
+// Start: base height, bottom flush → grows to the full viewport → end: shrinks back, top flush.
+// Returns true while the page fills the whole viewport.
 export function usePageShift(
   sheetRef: RefObject<HTMLDivElement | null>,
   scrollRef: RefObject<HTMLDivElement | null>,
 ) {
+  // States
+  const [isFull, setIsFull] = useState(false);
+
   // Effects
   useLayoutEffect(() => {
     const sheet = sheetRef.current;
@@ -25,7 +29,8 @@ export function usePageShift(
     const update = () => {
       raf = 0;
       const parent = sheet.parentElement;
-      const paragraphEls = root.querySelectorAll<HTMLElement>("[data-paragraph]");
+      const paragraphEls =
+        root.querySelectorAll<HTMLElement>("[data-paragraph]");
       const lastEl = paragraphEls[paragraphEls.length - 1];
       if (!parent || !lastEl) return;
 
@@ -57,6 +62,7 @@ export function usePageShift(
 
       sheet.style.height = `${height}px`;
       sheet.style.transform = `translateY(${offset}px)`;
+      setIsFull(edge < 0.01);
     };
 
     const onScroll = () => {
@@ -73,4 +79,6 @@ export function usePageShift(
       if (raf) cancelAnimationFrame(raf);
     };
   }, [sheetRef, scrollRef]);
+
+  return isFull;
 }
