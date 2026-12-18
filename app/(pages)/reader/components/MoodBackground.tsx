@@ -58,7 +58,11 @@ const BackgroundLayer = memo(function BackgroundLayer({
             fill: "forwards",
           });
           animRef.current = anim;
-          anim.onfinish = () => onEntered(id);
+
+          anim.onfinish = () => {
+            el.style.opacity = "1";
+            onEntered(id);
+          };
         });
       });
       return () => {
@@ -70,14 +74,22 @@ const BackgroundLayer = memo(function BackgroundLayer({
     if (status === "leaving") {
       // Start from wherever the opacity currently is (handles rapid changes)
       const from = parseFloat(getComputedStyle(el).opacity);
+
       animRef.current?.cancel();
+
       const anim = el.animate([{ opacity: from }, { opacity: 0 }], {
         duration: fadeMs,
         easing: EASING,
         fill: "forwards",
       });
+
       animRef.current = anim;
-      anim.onfinish = () => onGone(id);
+
+      anim.onfinish = () => {
+        el.style.opacity = "0";
+        onGone(id);
+      };
+
       return () => anim.cancel();
     }
   }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -178,9 +190,25 @@ export default function MoodBackground({
   // Effects
   useEffect(() => {
     setLayers((prev) => {
-      if (prev[prev.length - 1].theme === theme) return prev;
+      const latest = prev[prev.length - 1];
+
+      if (latest.theme === theme) return prev;
+
       idRef.current += 1;
-      return [...prev, { id: idRef.current, theme, status: "entering" }];
+
+      // Keep only the newest existing scene.
+      // This guarantees no more than two mounted WebGL scenes.
+      return [
+        {
+          ...latest,
+          status: "active",
+        },
+        {
+          id: idRef.current,
+          theme,
+          status: "entering",
+        },
+      ];
     });
   }, [theme]);
 
