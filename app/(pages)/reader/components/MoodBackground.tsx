@@ -4,6 +4,10 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import SideRays from "@/components/SideRays";
 import AeroShards from "@/components/AeroShards";
 import { BACKGROUND_THEMES, THEME_KIND, type ThemeKey } from "../config";
+import {
+  GraphicsSettings,
+  useGraphicsSettings,
+} from "../hooks/useGraphicsSettings";
 
 type Status = "entering" | "active" | "leaving";
 type Layer = { id: number; theme: ThemeKey; status: Status };
@@ -15,6 +19,7 @@ const BackgroundLayer = memo(function BackgroundLayer({
   theme,
   status,
   fadeMs,
+  graphics,
   onFadeStart,
   onEntered,
   onGone,
@@ -23,6 +28,7 @@ const BackgroundLayer = memo(function BackgroundLayer({
   theme: ThemeKey;
   status: Status;
   fadeMs: number;
+  graphics: GraphicsSettings;
   onFadeStart: (id: number) => void;
   onEntered: (id: number) => void;
   onGone: (id: number) => void;
@@ -87,7 +93,7 @@ const BackgroundLayer = memo(function BackgroundLayer({
           {...preset.rays}
           spread={2}
           density={5}
-          followMouse
+          followMouse={graphics.followMouse}
           blend={0.6}
           sharpness={0.5}
           tilt={0}
@@ -95,8 +101,8 @@ const BackgroundLayer = memo(function BackgroundLayer({
           glow={1}
           saturation={1}
           dust={0}
-          mouseInfluence={0.5}
-          intro
+          mouseInfluence={graphics.mouseStrength}
+          intro={graphics.animations}
           lightMode={false}
           opacity={1}
         />
@@ -106,22 +112,22 @@ const BackgroundLayer = memo(function BackgroundLayer({
           placement="full"
           material="glass"
           markers="plus"
-          count={1300}
-          depthOfField={0.75}
-          vignette={0.3}
-          mouseInteraction
-          pulseOnClick
-          holdToGather
+          count={graphics.shardCount}
+          depthOfField={graphics.depthOfField}
+          vignette={graphics.vignette}
+          mouseInteraction={graphics.mouseInteraction}
+          pulseOnClick={graphics.animations}
+          holdToGather={false}
           lightMode={false}
           shardSize={1}
           spread={1}
           billow={1}
           scale={1}
-          grain={0.06}
-          intro
-          mouseStrength={0.6}
-          parallax={0.5}
-          paused={false}
+          grain={graphics.grain}
+          intro={graphics.animations}
+          mouseStrength={graphics.mouseStrength}
+          parallax={graphics.parallax}
+          paused={!graphics.animations}
         />
       )}
     </div>
@@ -135,19 +141,15 @@ export default function MoodBackground({
   theme: ThemeKey;
   transitionMs: number;
 }) {
-  const idRef = useRef(0);
+  // States
   const [layers, setLayers] = useState<Layer[]>([
     { id: 0, theme, status: "active" },
   ]);
 
-  useEffect(() => {
-    setLayers((prev) => {
-      if (prev[prev.length - 1].theme === theme) return prev;
-      idRef.current += 1;
-      return [...prev, { id: idRef.current, theme, status: "entering" }];
-    });
-  }, [theme]);
+  // Refs
+  const idRef = useRef(0);
 
+  // Callbacks
   // New layer's fade has begun -> everything older starts fading out
   const onFadeStart = useCallback(
     (id: number) =>
@@ -170,6 +172,18 @@ export default function MoodBackground({
     [],
   );
 
+  // Hooks
+  const graphics = useGraphicsSettings();
+
+  // Effects
+  useEffect(() => {
+    setLayers((prev) => {
+      if (prev[prev.length - 1].theme === theme) return prev;
+      idRef.current += 1;
+      return [...prev, { id: idRef.current, theme, status: "entering" }];
+    });
+  }, [theme]);
+
   return (
     <div className="absolute inset-0 z-0">
       {layers.map((layer) => (
@@ -179,6 +193,7 @@ export default function MoodBackground({
           theme={layer.theme}
           status={layer.status}
           fadeMs={transitionMs}
+          graphics={graphics}
           onFadeStart={onFadeStart}
           onEntered={onEntered}
           onGone={onGone}
